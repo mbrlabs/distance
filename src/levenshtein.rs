@@ -43,27 +43,28 @@ pub fn levenshtein(s: &str, t: &str) -> usize {
     let len_t = t.chars().count();
 
     // initialize the matrix
-    let mut mat: Vec<Vec<usize>> = vec![vec![0; len_t + 1]; len_s + 1];
-    for i in 1..(len_s + 1) { 
-        mat[i][0] = i; 
-    }
-    for i in 1..(len_t + 1) { 
-        mat[0][i] = i; 
-    }
-
-    // apply edit operations
-    for (i, s_char) in s.chars().enumerate() {
-        for (j, t_char) in t.chars().enumerate() {
-            let substitution = if s_char == t_char {0} else {1};
-            mat[i+1][j+1] = utils::min3(
-                mat[i][j+1] + 1,            // deletion
-                mat[i+1][j] + 1,            // insertion 
-                mat[i][j] + substitution    // substitution
-            );
+    utils::with_usize_map(len_s+1, len_t+1, |mat| {
+        for i in 1..(len_s + 1) {
+            mat[i][0] = i;
         }
-    }
+        for i in 1..(len_t + 1) {
+            mat[0][i] = i;
+        }
 
-    return mat[len_s][len_t];
+        // apply edit operations
+        for (i, s_char) in s.chars().enumerate() {
+            for (j, t_char) in t.chars().enumerate() {
+                let substitution = if s_char == t_char {0} else {1};
+                mat[i+1][j+1] = utils::min3(
+                    mat[i][j+1] + 1,            // deletion
+                    mat[i+1][j] + 1,            // insertion
+                    mat[i][j] + substitution    // substitution
+                );
+            }
+        }
+
+        return mat[len_s][len_t];
+    })
 }
 
 #[cfg(test)]
