@@ -12,32 +12,32 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use std::collections::HashMap;
-use std::char;
-
+use crate::prelude::*;
+use alloc::collections::BTreeMap;
+use core::char;
 use utils;
 
 /// Calculates the Damerau-Levenshtein distance between two strings.
-/// 
+///
 /// # Damerau-Levenshtein distance
-/// The [Damerau-Levenshtein distance](https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance) is the number of per-character changes 
+/// The [Damerau-Levenshtein distance](https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance) is the number of per-character changes
 /// (insertion, deletion, substitution & transposition) that are neccessary to convert one string into annother.
 /// The original Levenshtein distance does not take transposition into account.
 /// This implementation does fully support unicode strings.
-/// 
-/// ## Complexity 
-/// m := len(s) + 2  
-/// n := len(t) + 2  
 ///
-/// Time complexity:   O(mn)   
-/// Space complexity:  O(mn + m) 
+/// ## Complexity
+/// m := len(s) + 2
+/// n := len(t) + 2
+///
+/// Time complexity:   O(mn)
+/// Space complexity:  O(mn + m)
 ///
 /// ## Examples
 /// ```
 /// use distance::*;
-/// 
+///
 /// // Damerau-Levenshtein distance
-/// let distance = damerau_levenshtein("hannah", "hannha");   
+/// let distance = damerau_levenshtein("hannah", "hannha");
 /// assert_eq!(1, distance);
 /// ```
 ///
@@ -51,30 +51,30 @@ pub fn damerau_levenshtein(s: &str, t: &str) -> usize {
     let mut mat: Vec<Vec<usize>> = vec![vec![0; len_t + 2]; len_s + 2];
     mat[0][0] = max_distance;
     for i in 0..(len_s + 1) {
-        mat[i+1][0] = max_distance;
-        mat[i+1][1] = i;
+        mat[i + 1][0] = max_distance;
+        mat[i + 1][1] = i;
     }
     for i in 0..(len_t + 1) {
-        mat[0][i+1] = max_distance;
-        mat[1][i+1] = i;
+        mat[0][i + 1] = max_distance;
+        mat[1][i + 1] = i;
     }
 
-    let mut char_map: HashMap<char, usize> = HashMap::new();
+    let mut char_map: BTreeMap<char, usize> = BTreeMap::new();
     // apply edit operations
     for (i, s_char) in s.chars().enumerate() {
         let mut db = 0;
         let i = i + 1;
-        
+
         for (j, t_char) in t.chars().enumerate() {
             let j = j + 1;
             let last = *char_map.get(&t_char).unwrap_or(&0);
 
             let cost = if s_char == t_char { 0 } else { 1 };
-            mat[i+1][j+1] = utils::min4(
-                mat[i+1][j] + 1,     // deletion
-                mat[i][j+1] + 1,     // insertion 
-                mat[i][j] + cost,    // substitution
-                mat[last][db] + (i - last - 1) + 1 + (j - db - 1) // transposition
+            mat[i + 1][j + 1] = utils::min4(
+                mat[i + 1][j] + 1,                                 // deletion
+                mat[i][j + 1] + 1,                                 // insertion
+                mat[i][j] + cost,                                  // substitution
+                mat[last][db] + (i - last - 1) + 1 + (j - db - 1), // transposition
             );
 
             // that's like s_char == t_char but more efficient
@@ -133,7 +133,7 @@ mod tests {
     #[test]
     fn lorem() {
         assert_eq!(80, damerau_levenshtein(
-            "Lorem ipsum dolor sit amet, autem mucius eirmod ea per. Nec adhuc laudem id, vix dolor interesset ea.", 
+            "Lorem ipsum dolor sit amet, autem mucius eirmod ea per. Nec adhuc laudem id, vix dolor interesset ea.",
             "Id mundi ponderum constituam nam. Nam in legendos definiebas. Pri commune senserit omittantur cu.")
         );
     }
@@ -145,5 +145,4 @@ mod tests {
         assert_eq!(3, damerau_levenshtein("", "öঙ香"));
         assert_eq!(1, damerau_levenshtein("よさ", "äさ"));
     }
-
 }

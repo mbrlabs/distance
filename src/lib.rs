@@ -12,27 +12,35 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! # A collection of approximate string matching algorithms 
+//! # A collection of approximate string matching algorithms
 //!
 //! This library contains algorithms dealing with [approximate string matching](https://en.wikipedia.org/wiki/Approximate_string_matching).
-//! These algorithms can be used to tell the approximate difference between two 
+//! These algorithms can be used to tell the approximate difference between two
 //! strings. This is usful for a varity of things like spell checking, fuzzy search, etc.
-//! 
+//!
 //! ## Algorithms
 //! - [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance)
 //! - [Damerau–Levenshtein distance](https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance)
 //! - [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance)
 //! - [Sift3 distance](http://siderite.blogspot.com/2007/04/super-fast-and-accurate-string-distance.html)
 //!
-pub use self::levenshtein::*;
-pub use self::damerau_levenshtein::*;
-pub use self::hamming::*;
-pub use self::sift3::*;
-pub use self::errors::*;
+#![no_std]
+#[macro_use]
+extern crate alloc;
 
+pub use self::damerau_levenshtein::*;
+pub use self::errors::*;
+pub use self::hamming::*;
+pub use self::levenshtein::*;
+pub use self::sift3::*;
+
+mod damerau_levenshtein;
+mod errors;
+mod hamming;
 mod levenshtein;
 mod sift3;
-mod hamming;
-mod errors;
-mod damerau_levenshtein;
 mod utils;
+
+mod prelude {
+    pub use alloc::vec::Vec;
+}

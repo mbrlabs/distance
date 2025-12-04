@@ -12,28 +12,29 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use crate::prelude::*;
 use utils;
 
 /// Calculates the Levenshtein distance between two strings.
-/// 
+///
 /// # Levenshtein distance
 /// The [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance) is the number of per-character changes (insertion, deletion & substitution)
 /// that are neccessary to convert one string into annother.
 /// This implementation does fully support unicode strings.
 ///
-/// ## Complexity 
-/// m := len(s) + 1  
-/// n := len(t) + 1  
+/// ## Complexity
+/// m := len(s) + 1
+/// n := len(t) + 1
 ///
-/// Time complexity:   O(mn)   
+/// Time complexity:   O(mn)
 /// Space complexity:  O(mn)
 ///
 /// ## Examples
 /// ```
 /// use distance::*;
-/// 
+///
 /// // Levenshtein distance
-/// let distance = levenshtein("hannah", "hanna");   
+/// let distance = levenshtein("hannah", "hanna");
 /// assert_eq!(1, distance);
 /// ```
 ///
@@ -44,21 +45,21 @@ pub fn levenshtein(s: &str, t: &str) -> usize {
 
     // initialize the matrix
     let mut mat: Vec<Vec<usize>> = vec![vec![0; len_t + 1]; len_s + 1];
-    for i in 1..(len_s + 1) { 
-        mat[i][0] = i; 
+    for i in 1..(len_s + 1) {
+        mat[i][0] = i;
     }
-    for i in 1..(len_t + 1) { 
-        mat[0][i] = i; 
+    for i in 1..(len_t + 1) {
+        mat[0][i] = i;
     }
 
     // apply edit operations
     for (i, s_char) in s.chars().enumerate() {
         for (j, t_char) in t.chars().enumerate() {
-            let substitution = if s_char == t_char {0} else {1};
-            mat[i+1][j+1] = utils::min3(
-                mat[i][j+1] + 1,            // deletion
-                mat[i+1][j] + 1,            // insertion 
-                mat[i][j] + substitution    // substitution
+            let substitution = if s_char == t_char { 0 } else { 1 };
+            mat[i + 1][j + 1] = utils::min3(
+                mat[i][j + 1] + 1,        // deletion
+                mat[i + 1][j] + 1,        // insertion
+                mat[i][j] + substitution, // substitution
             );
         }
     }
@@ -106,5 +107,4 @@ mod tests {
         assert_eq!(4, levenshtein("こんにちは", "こんにちは abc"));
         assert_eq!(1, levenshtein("༆༃ʘ", "༆˥ʘ"));
     }
-
 }
