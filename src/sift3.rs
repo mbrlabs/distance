@@ -12,11 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use crate::prelude::*;
+
 /// Calculates the sift3 distance between two strings with a default max_distance of 5.
-/// 
+///
 /// # Sift3
 /// [Sift3](http://siderite.blogspot.com/2007/04/super-fast-and-accurate-string-distance.html) - super fast and accurate string distance algorithm.
-/// The higher the return value, the more different the two strings are. 
+/// The higher the return value, the more different the two strings are.
 /// A value of 0.0 means both strings are equal.
 ///
 /// This implementation does fully support unicode strings.
@@ -24,9 +26,9 @@
 /// ## Examples
 /// ```
 /// use distance::*;
-/// 
+///
 /// // Sift3 distance
-/// let distance = sift3("hannah", "hanna");   
+/// let distance = sift3("hannah", "hanna");
 /// assert_eq!(0.5, distance);
 /// ```
 ///
@@ -47,8 +49,8 @@ fn sift3_offset(s: &str, t: &str, max_offset: usize) -> f32 {
             return len_t as f32;
         }
     }
-    if len_t == 0 { 
-        return len_s as f32; 
+    if len_t == 0 {
+        return len_s as f32;
     }
 
     let sv: Vec<char> = s.chars().collect();
@@ -68,7 +70,7 @@ fn sift3_offset(s: &str, t: &str, max_offset: usize) -> f32 {
                 if (c + i < len_s) && sv[c + i] == tv[c] {
                     offset1 = i;
                     break;
-                } 
+                }
 
                 if (c + i < len_t) && (sv[c] == tv[c + i]) {
                     offset2 = i;
@@ -93,7 +95,7 @@ mod tests {
         assert_eq!(2.0, sift3("book", "back"));
         assert_eq!(4.5, sift3("table", "dinner"));
         assert_eq!(2.0, sift3("person", "pardon"));
-        assert_eq!(0.5, sift3("person", "persons")); 
+        assert_eq!(0.5, sift3("person", "persons"));
     }
 
     #[test]
@@ -109,7 +111,6 @@ mod tests {
         assert_eq!(1.0, sift3("World", "world"));
     }
 
-
     #[test]
     fn empty() {
         assert_eq!(4.0, sift3("book", ""));
@@ -124,14 +125,13 @@ mod tests {
         assert_eq!(1.0, sift3("さようなら", "さようなう"));
         assert_eq!(2.0, sift3("こんにちは", "こんにちは abc"));
         assert_eq!(1.0, sift3("༆༃ʘ", "༆˥ʘ"));
-    } 
+    }
 
     #[test]
     fn lorem() {
         assert_eq!(93.0, sift3(
-            "Lorem ipsum dolor sit amet, autem mucius eirmod ea per. Nec adhuc laudem id, vix dolor interesset ea.", 
+            "Lorem ipsum dolor sit amet, autem mucius eirmod ea per. Nec adhuc laudem id, vix dolor interesset ea.",
             "Id mundi ponderum constituam nam. Nam in legendos definiebas. Pri commune senserit omittantur cu.")
         );
     }
-
 }
